@@ -379,7 +379,7 @@ export const finishInterview = async (req, res) => {
 
 export const getMyInterviews = async (req, res) => {
     try {
-        const interview = await Interview.find({ userId: req.userId })
+        const interviews = await Interview.find({ userId: req.userId })
             .sort({ createdAt: -1 })
             .select("role experience mode finalScore status createdAt");
 
