@@ -6,7 +6,7 @@ import { buildStyles, CircularProgressbar } from 'react-circular-progressbar';
 import 'react-circular-progressbar/dist/styles.css'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import jsPDF from "jspdf"
-import autoTabel from "jspdf-autotable"
+import { autoTable } from "jspdf-autotable"
 
 function Step3Report({ report }) {
   if (!report) {
