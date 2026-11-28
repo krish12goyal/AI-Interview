@@ -1,6 +1,7 @@
 import fs from "fs"
 import * as pdfjsLib from "pdfjs-dist/legacy/build/pdf.mjs"
 import { askAi } from "../services/openRouter.service.js";
+import { createTempToken, synthesizeSpeech, transcribeAudioBuffer } from "../services/deepgram.service.js";
 import User from "../models/user.model.js"
 import Interview from "../models/interview.model.js";
 
@@ -431,5 +432,54 @@ export const getInterviewReport = async (req, res) => {
 
     } catch (error) {
         return res.status(500).json({ message: `Failed to find currentUser interview report ${error}` });
+    }
+}
+
+
+export const getSpeechToken = async (req, res) => {
+    try {
+        const tokenData = await createTempToken();
+        return res.status(200).json(tokenData);
+    } catch (error) {
+        console.log("Deepgram token error:", error.response?.data || error.message);
+        return res.status(500).json({ message: "Failed to create speech recognition token" });
+    }
+}
+
+
+export const textToSpeech = async (req, res) => {
+    try {
+        const { text, gender } = req.body;
+        if (!text || !text.trim()) {
+            return res.status(400).json({ message: "Text is required for TTS" });
+        }
+
+        const audioBuffer = await synthesizeSpeech(text.trim(), gender);
+        res.set({
+            "Content-Type": "audio/mpeg",
+            "Content-Length": audioBuffer.length,
+        });
+        return res.send(audioBuffer);
+    } catch (error) {
+        const errorDetails = error.response?.data
+            ? Buffer.from(error.response.data).toString("utf8")
+            : error.message;
+        console.log("Deepgram TTS error:", errorDetails);
+        return res.status(500).json({ message: "Failed to synthesize speech" });
+    }
+}
+
+
+export const transcribeAudio = async (req, res) => {
+    try {
+        if (!req.file || !req.file.buffer) {
+            return res.status(400).json({ message: "Audio file is required" });
+        }
+
+        const transcript = await transcribeAudioBuffer(req.file.buffer, req.file.mimetype);
+        return res.status(200).json({ transcript });
+    } catch (error) {
+        console.log("Deepgram transcribe error:", error.response?.data || error.message);
+        return res.status(500).json({ message: "Failed to transcribe audio" });
     }
 }
