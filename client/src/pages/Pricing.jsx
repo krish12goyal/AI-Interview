@@ -61,7 +61,7 @@ function Pricing() {
     try {
       setLoadingPlan(plan.id)
 
-      const amount = plan.id === "basic" ? 100 : plan.id === "pro" ? 500 : 0;
+      const amount = plan.id === "basic" ? 79 : plan.id === "pro" ? 349 : 0;
 
       const result = await axios.post(ServerUrl + "/api/payment/order", {
         planId: plan.id,
